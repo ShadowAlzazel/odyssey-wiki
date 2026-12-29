@@ -20,7 +20,7 @@
   /* ---------- helpers ---------- */
   const fmt = n => Number.isInteger(n) ? String(n) : String(Math.round(n * 100) / 100);
   const iconSrc = m => m.icon.url ?? `${base}${m.icon.path}`;
-  // Mirrors ToolMaker.kt + WeaponListeners.kt: damage = weapon base + material (the plugin removes
+  // Mirrors ToolMaker.kt + DamageCalculator.kt: damage = weapon base + material (the plugin removes
   // the player's base 1 from Odyssey weapon hits), and some materials change attack speed.
   const compute = w => {
     const damage = w.baseDamage + mat.damage;

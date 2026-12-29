@@ -50,10 +50,11 @@ export const materials = data.materials.map((m) => {
 
 const F = {
   types: plugin('common/items/ToolType.kt'),
-  maps: plugin('util/constants/WeaponMaps.kt'),
+  maps: plugin('common/combat/WeaponStats.kt'),
   maker: plugin('common/items/ToolMaker.kt'),
-  listeners: plugin('common/listeners/WeaponListeners.kt'),
+  listeners: plugin('common/listeners/WeaponDamageListeners.kt'),
   attack: plugin('common/combat/AttackHelper.kt'),
+  throwing: plugin('common/listeners/WeaponListeners.kt'),
 }
 
 const DAMAGE_TYPES = [
@@ -167,7 +168,7 @@ export const traits = [
     ],
     wiki: 'https://minecraft.wiki/w/Damage#Critical_hit',
     value: (id) => (combat.critBonus?.[id] !== undefined ? `+${pct(combat.critBonus[id])}` : null),
-    sources: [F.listeners],
+    sources: [F.maps, F.listeners],
   },
   {
     id: 'aoe',
@@ -234,7 +235,7 @@ export const traits = [
       const t = combat.throwables?.[id]
       return t ? `${seconds(t.cooldownTicks)} cooldown` : null
     },
-    sources: [F.listeners],
+    sources: [F.maps, F.throwing],
   },
   {
     id: 'charge',
