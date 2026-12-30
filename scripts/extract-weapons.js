@@ -5,8 +5,11 @@
  *   common/items/ToolType.kt          weapon types: base damage, speed, range bonus, section
  *   common/items/ToolMaterial.kt      materials: damage, durability, origin
  *   common/items/ToolMaker.kt         material speed changes, hitbox default, parry reduction
- *   util/constants/WeaponMaps.kt      every trait set / map
- *   common/listeners/WeaponListeners.kt  live combat: crit bonuses, sweeps, throwables
+ *   common/combat/WeaponStats.kt      one row of traits per weapon type
+ *   common/combat/CombatStats.kt      global combat numbers
+ *
+ * Plugin versions before WeaponStats.kt kept the traits in util/constants/WeaponMaps.kt and
+ * common/listeners/WeaponListeners.kt. Those are still read when WeaponStats.kt is missing.
  *
  * This is pattern matching, not a Kotlin parser. It relies on the files keeping their
  * current shape (one enum entry per line, `val NAME = setOf(` / `mapOf(` blocks). Lines
@@ -152,14 +155,103 @@ function parseWeaponListeners(src) {
   }
 }
 
+// ── WeaponStats.kt ───────────────────────────────────────────────────────
+
+/** Map name used by the site -> stat name in WeaponStats.kt. */
+const STAT_MAPS = {
+  PIERCE_TRUE_DAMAGE_MAP: 'trueDamage',
+  LACERATE_DAMAGE_MAP: 'lacerating',
+  BLUNT_DAMAGE_MAP: 'bludgeoning',
+  SWEEP_MAP: 'sweepDamage',
+  REACH_MAP: 'offHandReach',
+  MINIMUM_CHARGE: 'minimumCharge',
+  MIN_RANGE_MAP: 'minimumRange',
+  DISABLE_SHIELDS: 'shieldDisableTicks',
+  HITBOX_ASSIST: 'hitboxAssist',
+  CLEAVE_MAP: 'cleave',
+}
+const FLAG_SETS = {
+  CAN_PARRY: 'canParry',
+  CAN_KINETIC_CHARGE: 'canCharge',
+  REQUIRES_TWO_HANDS: 'twoHanded',
+  CAN_DISMOUNT: 'canDismount',
+}
+
+function parseWeaponStats(src, enumIds) {
+  const maps = { PIERCING_WEAPONS: [], SLASHING_WEAPONS: [], BLUNT_WEAPONS: [], DUAL_WIELDABLE: [], THROWABLE: [], STAB_ANIMATION: {}, WHACK_ANIMATION: {} }
+  for (const name of Object.keys(STAT_MAPS)) maps[name] = {}
+  for (const name of Object.keys(FLAG_SETS)) maps[name] = []
+  const critBonus = {}
+  const sweeps = {}
+  const throwables = {}
+
+  const table = src.slice(src.indexOf('WEAPON_STATS: Map')).replace(/\/\/.*$/gm, '')
+  const row = /(?:ToolType\.([A-Z_]+)\.toolName|"([^"]+)") to WeaponStats\(([\s\S]*?)\),\n(?=\n|\))/g
+  for (const [, enumName, literal, stats] of table.matchAll(row)) {
+    const id = literal ?? must(enumIds[enumName], `ToolType.${enumName}, used in WeaponStats.kt`)
+    const stat = (name) => num(stats.match(new RegExp(`\\b${name} = (-?[\\d.]+)`))?.[1])
+    const flag = (name) => new RegExp(`\\b${name} = true`).test(stats)
+
+    const damageClass = stats.match(/damageClass = ([A-Z]+)/)?.[1]
+    if (damageClass) maps[`${damageClass}_WEAPONS`].push(id)
+    for (const [map, name] of Object.entries(STAT_MAPS)) if (stat(name) !== null) maps[map][id] = stat(name)
+    for (const [set, name] of Object.entries(FLAG_SETS)) if (flag(name)) maps[set].push(id)
+    if (stat('offHandReach') !== null) maps.DUAL_WIELDABLE.push(id)
+    if (stat('critBonus') !== null) critBonus[id] = stat('critBonus')
+
+    const swing = stats.match(/swing = Swing\((STAB|WHACK), (\d+)\)/)
+    if (swing) maps[`${swing[1]}_ANIMATION`][id] = Number(swing[2])
+    if (/areaSweep = /.test(stats)) sweeps[id] = { degrees: stat('degrees'), multiplier: 1, radius: stat('radius') }
+    if (/throwing = /.test(stats)) {
+      maps.THROWABLE.push(id)
+      throwables[id] = {
+        speed: stat('speed'),
+        cooldownTicks: stat('cooldownTicks'),
+        gravity: !/hasGravity = false/.test(stats),
+        dualThrowable: flag('throwsBothHands'),
+        consumes: flag('usesUpItem') ? 'item' : 'durability',
+        returns: flag('returns'),
+      }
+    }
+  }
+  must(maps.PIERCING_WEAPONS, 'WeaponStats rows')
+  must(Object.keys(throwables), 'throwing weapons in WeaponStats')
+  return { maps, combat: { critBonus, sweeps, throwables } }
+}
+
+function parseCombatStats(src) {
+  const constant = (name) => must(num(src.match(new RegExp(`const val ${name} = ([\\d.]+)`))?.[1]), `CombatStats.${name}`)
+  return {
+    defaultCritBonus: constant('CRIT_BONUS'),
+    baseRange: constant('BASE_ATTACK_RANGE'),
+    hitboxDefault: constant('HITBOX_ASSIST'),
+    parryReduction: constant('PARRY_REDUCTION'),
+    dualWieldEfficiency: constant('DUAL_WIELD_EFFICIENCY'),
+    twoHandedDamage: constant('TWO_HANDED_DAMAGE'),
+  }
+}
+
 // ── all together ─────────────────────────────────────────────────────────
+
+function readCombat(pluginRoot, maker, enumIds) {
+  const makerStats = { speedMultipliers: maker.speedMultipliers, pikeChargeMultiplier: maker.pikeChargeMultiplier }
+  if (fs.existsSync(path.join(pluginRoot, PLUGIN_SRC, 'common/combat/WeaponStats.kt'))) {
+    const { maps, combat } = parseWeaponStats(read(pluginRoot, 'common/combat/WeaponStats.kt'), enumIds)
+    // Hits deal weapon + material damage: DamageCalculator takes out the player's base 1
+    return { maps, combat: { ...makerStats, ...combat, ...parseCombatStats(read(pluginRoot, 'common/combat/CombatStats.kt')), removesPlayerBaseDamage: true } }
+  }
+  return {
+    maps: parseWeaponMaps(read(pluginRoot, 'util/constants/WeaponMaps.kt')),
+    combat: { ...maker, ...parseWeaponListeners(read(pluginRoot, 'common/listeners/WeaponListeners.kt')) },
+  }
+}
 
 export function extractWeapons(pluginRoot) {
   const toolType = parseToolTypes(read(pluginRoot, 'common/items/ToolType.kt'))
   const materials = parseToolMaterials(read(pluginRoot, 'common/items/ToolMaterial.kt'))
-  const maps = parseWeaponMaps(read(pluginRoot, 'util/constants/WeaponMaps.kt'))
   const maker = parseToolMaker(read(pluginRoot, 'common/items/ToolMaker.kt'))
-  const combat = parseWeaponListeners(read(pluginRoot, 'common/listeners/WeaponListeners.kt'))
+  const enumIds = Object.fromEntries(toolType.types.map((t) => [t.enum, t.id]))
+  const { maps, combat } = readCombat(pluginRoot, maker, enumIds)
 
   const byEnum = Object.fromEntries(materials.map((m) => [m.enum, m.id]))
   return {
@@ -170,10 +262,6 @@ export function extractWeapons(pluginRoot) {
     maps,
     combat: {
       ...combat,
-      baseRange: maker.baseRange,
-      hitboxDefault: maker.hitboxDefault,
-      parryReduction: maker.parryReduction,
-      pikeChargeMultiplier: maker.pikeChargeMultiplier,
       speedMultipliers: Object.fromEntries(Object.entries(maker.speedMultipliers).map(([e, v]) => [byEnum[e] ?? e, v])),
     },
   }

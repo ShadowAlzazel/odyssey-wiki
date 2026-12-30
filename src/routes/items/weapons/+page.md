@@ -14,8 +14,8 @@ description: Odyssey's custom weapons — every blade, every alloy, forged and c
     { label: 'Weapon types and stats', ...plugin('common/items/ToolType.kt') },
     { label: 'Materials', ...plugin('common/items/ToolMaterial.kt') },
     { label: 'Damage and speed maths', ...plugin('common/items/ToolMaker.kt') },
-    { label: 'Weapon traits', ...plugin('util/constants/WeaponMaps.kt') },
-    { label: 'Combat effects', ...plugin('common/listeners/WeaponListeners.kt') },
+    { label: 'Weapon traits', ...plugin('common/combat/WeaponStats.kt') },
+    { label: 'Combat effects', ...plugin('common/listeners/WeaponDamageListeners.kt') },
     { label: 'Data extraction', ...wiki('scripts/extract-weapons.js') },
   ];
 </script>

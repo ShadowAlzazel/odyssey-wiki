@@ -112,8 +112,8 @@ merges `src/lib/data/structures.js` (names, descriptions, tips, screenshots).
 ## Weapons
 
 Weapon stats come from the **plugin source**, not the datapack. `npm run sync` runs
-`scripts/extract-weapons.js` on `ToolType.kt`, `ToolMaterial.kt`, `ToolMaker.kt`, `WeaponMaps.kt` and
-`WeaponListeners.kt` and writes `mc_data/weapons.json`. The plugin is found via `--plugin <path>`,
+`scripts/extract-weapons.js` on `ToolType.kt`, `ToolMaterial.kt`, `ToolMaker.kt`, `WeaponStats.kt` and
+`CombatStats.kt` and writes `mc_data/weapons.json`. The plugin is found via `--plugin <path>`,
 `ODYSSEY_PLUGIN`, `../MinecraftOdyssey`, or a shallow clone in `.mcdata/plugin-repo`.
 
 - The extractor is pattern matching, not a Kotlin parser. Commented-out enum entries and map
@@ -124,7 +124,7 @@ Weapon stats come from the **plugin source**, not the datapack. `npm run sync` r
   actually uses are shown (not `REQUIRES_TWO_HANDS`, `CAN_DISMOUNT`, `CLEAVE_MAP`, `MIN_RANGE_MAP`).
 - `src/lib/data/weapons.js` holds categories, material colours and icons, vanilla durabilities
   and per-weapon descriptions (`desc`).
-- Damage per hit = weapon base + material: `WeaponListeners.kt` removes the player's base 1 from
+- Damage per hit = weapon base + material: `DamageCalculator.kt` removes the player's base 1 from
   Odyssey weapon hits. Iridium ×0.9 and Titanium ×1.1 attack speed come from `ToolMaker.kt`.
 - Pages: `/items/weapons` (arsenal), `/items/weapon/<type>`, `/items/weapons/traits`.
 

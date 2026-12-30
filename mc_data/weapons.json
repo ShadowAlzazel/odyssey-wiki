@@ -309,12 +309,7 @@
       "vanilla": false
     }
   ],
-  "disabledTypes": [
-    "ARM_BLADE",
-    "JAVELIN",
-    "LANCE",
-    "SCISSORS"
-  ],
+  "disabledTypes": [],
   "materials": [
     {
       "enum": "WOODEN",
@@ -473,188 +468,176 @@
   ],
   "maps": {
     "PIERCING_WEAPONS": [
+      "spear",
       "rapier",
       "dagger",
       "kunai",
-      "spear",
       "halberd",
-      "lance",
+      "pike",
       "poleaxe",
-      "pike"
+      "lance"
     ],
     "SLASHING_WEAPONS": [
+      "cutlass",
       "katana",
       "longsword",
-      "claymore",
-      "cutlass",
       "saber",
-      "sickle",
       "chakram",
-      "zweihander",
+      "sickle",
+      "claymore",
       "kriegsmesser",
+      "zweihander",
       "glaive",
-      "longaxe",
       "double_axe",
-      "battle_saw",
-      "arm_blade",
+      "longaxe",
       "scythe",
-      "shuriken"
+      "battlesaw",
+      "shuriken",
+      "arm_blade"
     ],
     "BLUNT_WEAPONS": [
       "warhammer"
     ],
-    "CAN_PARRY": [
-      "katana",
-      "claymore",
-      "longsword",
-      "rapier",
-      "saber",
-      "sickle",
-      "dagger",
-      "kriegsmesser",
-      "zweihander",
-      "poleaxe"
-    ],
     "DUAL_WIELDABLE": [
-      "dagger",
       "cutlass",
       "chakram",
+      "dagger",
       "double_axe"
     ],
     "THROWABLE": [
-      "kunai",
       "chakram",
+      "kunai",
       "shuriken"
+    ],
+    "STAB_ANIMATION": {
+      "spear": 12,
+      "rapier": 8,
+      "dagger": 8,
+      "kunai": 8,
+      "claymore": 16,
+      "halberd": 18,
+      "pike": 18,
+      "poleaxe": 14,
+      "lance": 18
+    },
+    "WHACK_ANIMATION": {
+      "cutlass": 10,
+      "katana": 11,
+      "longsword": 13,
+      "saber": 10,
+      "chakram": 8,
+      "sickle": 8,
+      "kriegsmesser": 14,
+      "zweihander": 16,
+      "glaive": 12,
+      "longaxe": 14
+    },
+    "PIERCE_TRUE_DAMAGE_MAP": {
+      "spear": 1,
+      "dagger": 1,
+      "halberd": 3,
+      "pike": 3,
+      "poleaxe": 2,
+      "warhammer": 1
+    },
+    "LACERATE_DAMAGE_MAP": {
+      "saber": 1
+    },
+    "BLUNT_DAMAGE_MAP": {
+      "poleaxe": 1,
+      "warhammer": 4
+    },
+    "SWEEP_MAP": {
+      "cutlass": 1,
+      "katana": 2,
+      "longsword": 2,
+      "saber": 2,
+      "chakram": 3,
+      "dagger": 1,
+      "sickle": 2,
+      "claymore": 3,
+      "kriegsmesser": 3,
+      "zweihander": 4,
+      "scythe": 5
+    },
+    "REACH_MAP": {
+      "cutlass": 2.8,
+      "chakram": 2.7,
+      "dagger": 2.7,
+      "double_axe": 3
+    },
+    "MINIMUM_CHARGE": {
+      "claymore": 0.3,
+      "kriegsmesser": 0.3,
+      "zweihander": 0.3,
+      "halberd": 0.5,
+      "pike": 0.5,
+      "longaxe": 0.5
+    },
+    "MIN_RANGE_MAP": {
+      "lance": 1
+    },
+    "DISABLE_SHIELDS": {
+      "sickle": 40,
+      "halberd": 60,
+      "poleaxe": 80,
+      "glaive": 80,
+      "double_axe": 100,
+      "longaxe": 100,
+      "warhammer": 60
+    },
+    "HITBOX_ASSIST": {
+      "katana": 0.35,
+      "longsword": 0.35,
+      "sickle": 0.45,
+      "claymore": 0.4,
+      "kriegsmesser": 0.4,
+      "zweihander": 0.45,
+      "pike": 0.35,
+      "double_axe": 0.35,
+      "scythe": 0.7,
+      "battlesaw": 0.45
+    },
+    "CLEAVE_MAP": {
+      "chakram": 1,
+      "halberd": 1,
+      "poleaxe": 2,
+      "longaxe": 3
+    },
+    "CAN_PARRY": [
+      "katana",
+      "longsword",
+      "rapier",
+      "saber",
+      "dagger",
+      "sickle",
+      "claymore",
+      "kriegsmesser",
+      "zweihander",
+      "poleaxe"
     ],
     "CAN_KINETIC_CHARGE": [
       "pike",
       "lance"
     ],
-    "DISABLE_SHIELDS": {
-      "longaxe": 100,
-      "double_axe": 100,
-      "poleaxe": 80,
-      "glaive": 80,
-      "halberd": 60,
-      "warhammer": 60,
-      "sickle": 40
-    },
-    "MINIMUM_CHARGE": {
-      "halberd": 0.5,
-      "longaxe": 0.5,
-      "pike": 0.5,
-      "claymore": 0.3,
-      "kriegsmesser": 0.3,
-      "zweihander": 0.3
-    },
-    "HITBOX_ASSIST": {
-      "katana": 0.35,
-      "claymore": 0.4,
-      "longsword": 0.35,
-      "double_axe": 0.35,
-      "sickle": 0.45,
-      "scythe": 0.7,
-      "battlesaw": 0.45,
-      "kriegsmesser": 0.4,
-      "zweihander": 0.45,
-      "pike": 0.35
-    },
-    "BONUS_CRIT_DAMAGE": {
-      "katana": 0.1,
-      "longaxe": 0.25
-    },
-    "STAB_ANIMATION": {
-      "rapier": 8,
-      "dagger": 8,
-      "kunai": 8,
-      "spear": 12,
-      "halberd": 18,
-      "lance": 18,
-      "pike": 18,
-      "poleaxe": 14,
-      "claymore": 16
-    },
-    "WHACK_ANIMATION": {
-      "katana": 11,
-      "longsword": 13,
-      "cutlass": 10,
-      "saber": 10,
-      "sickle": 8,
-      "chakram": 8,
-      "zweihander": 16,
-      "kriegsmesser": 14,
-      "glaive": 12,
-      "longaxe": 14
-    },
-    "REACH_MAP": {
-      "claymore": 4.2,
-      "longaxe": 3.7,
-      "longsword": 3.4,
-      "cutlass": 2.8,
-      "dagger": 2.7,
-      "sickle": 2.7,
-      "chakram": 2.7,
-      "spear": 6,
-      "halberd": 7.9,
-      "lance": 8.2,
-      "poleaxe": 6.2
-    },
-    "MIN_RANGE_MAP": {
-      "lance": 1
-    },
     "REQUIRES_TWO_HANDS": [
-      "zweihander",
       "claymore",
+      "zweihander",
       "halberd"
     ],
     "CAN_DISMOUNT": [
-      "pike",
+      "zweihander",
       "halberd",
-      "zweihander"
-    ],
-    "LACERATE_DAMAGE_MAP": {
-      "saber": 1
-    },
-    "PIERCE_TRUE_DAMAGE_MAP": {
-      "dagger": 1,
-      "spear": 1,
-      "warhammer": 1,
-      "poleaxe": 2,
-      "halberd": 3,
-      "pike": 3
-    },
-    "BLUNT_DAMAGE_MAP": {
-      "warhammer": 4,
-      "poleaxe": 1
-    },
-    "CLEAVE_MAP": {
-      "chakram": 1,
-      "longaxe": 3,
-      "halberd": 1,
-      "poleaxe": 2
-    },
-    "SWEEP_MAP": {
-      "katana": 2,
-      "claymore": 3,
-      "kriegsmesser": 3,
-      "zweihander": 4,
-      "saber": 2,
-      "longsword": 2,
-      "scythe": 5,
-      "chakram": 3,
-      "sickle": 2,
-      "dagger": 1,
-      "cutlass": 1
-    },
-    "ARCANE_RANGES": {
-      "arcane_wand": 32,
-      "arcane_blade": 8,
-      "arcane_scepter": 48,
-      "warping_wand": 8
-    }
+      "pike"
+    ]
   },
   "combat": {
-    "defaultCritBonus": 0.5,
+    "speedMultipliers": {
+      "iridium": 0.9,
+      "titanium": 1.1,
+      "anodized_titanium": 1.1
+    },
+    "pikeChargeMultiplier": 1.5,
     "critBonus": {
       "katana": 0.6,
       "longaxe": 0.75
@@ -672,6 +655,14 @@
       }
     },
     "throwables": {
+      "chakram": {
+        "speed": 2.1,
+        "cooldownTicks": 60,
+        "gravity": false,
+        "dualThrowable": true,
+        "consumes": "durability",
+        "returns": true
+      },
       "kunai": {
         "speed": 1.6,
         "cooldownTicks": 30,
@@ -687,25 +678,14 @@
         "dualThrowable": false,
         "consumes": "item",
         "returns": false
-      },
-      "chakram": {
-        "speed": 2.1,
-        "cooldownTicks": 60,
-        "gravity": false,
-        "dualThrowable": true,
-        "consumes": "durability",
-        "returns": true
       }
     },
-    "removesPlayerBaseDamage": true,
+    "defaultCritBonus": 0.5,
     "baseRange": 3,
     "hitboxDefault": 0.3,
     "parryReduction": 0.5,
-    "pikeChargeMultiplier": 1.5,
-    "speedMultipliers": {
-      "iridium": 0.9,
-      "titanium": 1.1,
-      "anodized_titanium": 1.1
-    }
+    "dualWieldEfficiency": 1,
+    "twoHandedDamage": 1,
+    "removesPlayerBaseDamage": true
   }
 }
